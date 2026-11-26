@@ -19,28 +19,21 @@ Lines are each robot's live Nav2 plan; a red aisle is reserved by the robot insi
 ## Architecture
 
 ```mermaid
-flowchart LR
-  subgraph SIM["Gazebo Classic 11"]
-    W["warehouse.world (20 x 15 m)"] --- R1["robot1"] & RN["robotN"]
-  end
-  MS["map_server: /map (shared)"] --> N1 & N2
-  subgraph NS1["namespace /robot1"]
-    N1["Nav2: AMCL, planner, MPPI controller, BT navigator"] --> A1["robot_agent"]
-  end
-  subgraph NS2["namespace /robotN"]
-    N2["Nav2 ..."] --> A2["robot_agent"]
-  end
-  R1 -->|"scan, odom, tf"| N1
-  RN -->|"scan, odom, tf"| N2
+flowchart TB
+  UI["Web dashboard"] <-->|"rosbridge"| FM
   TG["task_generator"] -->|"SubmitTask"| FM
-  FM["fleet_manager: queue, allocation, traffic, battery, metrics"]
-  FM -->|"ExecuteTask action"| A1 & A2
-  A1 & A2 -->|"RobotStatus 2 Hz"| FM
-  FM -->|"ComputePathToPose (cost matrix)"| N1 & N2
-  FM -->|"traffic_hold"| A1 & A2
-  PO["peer_obstacle_publisher"] -->|"fleet_peers cloud"| N1 & N2
-  FM -->|"/fleet/status, /fleet/tasks, /fleet/markers"| RV["RViz"] & RB["rosbridge"]
-  RB --> UI["Web dashboard"]
+  FM["fleet_manager<br/>queue, allocation, traffic, battery, metrics"]
+  FM -->|"/fleet/markers"| RV["RViz"]
+  subgraph ROBOT["per robot, namespace /robotN (x N)"]
+    AG["robot_agent"] -->|"NavigateToPose"| NAV["Nav2: AMCL, planner, MPPI, BT navigator"]
+  end
+  FM -->|"ExecuteTask, traffic_hold"| AG
+  AG -->|"RobotStatus 2 Hz"| FM
+  FM -->|"ComputePathToPose (cost matrix)"| NAV
+  MS["map_server /map (shared)"] --> NAV
+  PO["peer_obstacle_publisher"] -->|"other robots' footprints"| NAV
+  NAV -->|"cmd_vel"| GZ["Gazebo: warehouse + TurtleBot3 fleet"]
+  GZ -->|"scan, odom, tf"| NAV
 ```
 
 **TF tree:** one global `/tf` with prefixed frames:
