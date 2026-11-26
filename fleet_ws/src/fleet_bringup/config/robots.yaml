@@ -1,0 +1,8 @@
+# Fleet roster. fleet.launch.py uses the first `num_robots` entries.
+# Spawn poses are in the map frame; AMCL is initialised with the same pose.
+robots:
+  - {name: robot1, x: -3.0, y: 5.6, yaw: -1.5708, gazebo_color: Gazebo/Orange, rviz_color: [242, 115, 25], battery: 100.0}
+  - {name: robot2, x: 0.0, y: 5.6, yaw: -1.5708, gazebo_color: Gazebo/Blue, rviz_color: [38, 140, 242], battery: 85.0}
+  - {name: robot3, x: 3.0, y: 5.6, yaw: -1.5708, gazebo_color: Gazebo/Green, rviz_color: [51, 191, 76], battery: 70.0}
+  - {name: robot4, x: -6.5, y: -6.2, yaw: 0.0, gazebo_color: Gazebo/Purple, rviz_color: [217, 51, 191], battery: 95.0}
+  - {name: robot5, x: 6.5, y: -6.2, yaw: 3.1416, gazebo_color: Gazebo/Yellow, rviz_color: [242, 217, 25], battery: 60.0}

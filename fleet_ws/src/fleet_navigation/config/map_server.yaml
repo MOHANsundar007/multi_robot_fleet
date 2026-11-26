@@ -1,0 +1,12 @@
+# Shared map server (root namespace) - every robot localises against /map.
+map_server:
+  ros__parameters:
+    use_sim_time: true
+    topic_name: map
+    frame_id: map
+
+lifecycle_manager_map:
+  ros__parameters:
+    use_sim_time: true
+    autostart: true
+    node_names: ["map_server"]

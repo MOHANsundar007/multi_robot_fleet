@@ -1,0 +1,44 @@
+# One-command run:
+#   docker compose up fleet                       # headless sim + dashboard (http://localhost:8080)
+#   NUM_ROBOTS=5 STRATEGY=auction docker compose up fleet
+#   xhost +local:docker && docker compose up fleet-gui   # Gazebo + RViz on your X server
+#   docker compose run --rm benchmark             # offline strategy comparison -> ./results
+x-common: &common
+  build: .
+  image: multi_robot_fleet:humble
+  network_mode: host          # DDS discovery + rosbridge/dashboard ports on the host
+  ipc: host
+  environment:
+    - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
+  volumes:
+    - ./metrics:/root/.ros/fleet_metrics
+
+services:
+  fleet:
+    <<: *common
+    command: >
+      ros2 launch fleet_bringup fleet.launch.py headless:=true
+      num_robots:=${NUM_ROBOTS:-3} strategy:=${STRATEGY:-hungarian}
+      controller:=${CONTROLLER:-mppi}
+
+  fleet-gui:
+    <<: *common
+    environment:
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
+      - DISPLAY=${DISPLAY:-:0}
+      - QT_X11_NO_MITSHM=1
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ./metrics:/root/.ros/fleet_metrics
+    command: >
+      ros2 launch fleet_bringup fleet.launch.py
+      num_robots:=${NUM_ROBOTS:-3} strategy:=${STRATEGY:-hungarian}
+
+  benchmark:
+    <<: *common
+    volumes:
+      - ./results:/results
+    command: >
+      bash -c "ros2 run fleet_manager offline_benchmark --robots ${NUM_ROBOTS:-3}
+      --duration 3600 --seeds 1 2 3 4 5 --out /tmp/bench &&
+      ros2 run fleet_manager compare_strategies --root /tmp/bench --out /results"

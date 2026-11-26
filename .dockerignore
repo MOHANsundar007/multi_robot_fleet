@@ -1,0 +1,5 @@
+fleet_ws/build
+fleet_ws/install
+fleet_ws/log
+metrics
+**/__pycache__

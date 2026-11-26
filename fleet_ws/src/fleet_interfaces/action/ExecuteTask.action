@@ -1,0 +1,13 @@
+# Goal
+Task task
+---
+# Result
+bool success
+string message
+float64 distance                        # metres driven for this task
+float64 duration                        # seconds from accept to finish
+---
+# Feedback
+uint8 state                             # RobotStatus.STATE_*
+float32 progress                        # 0..1
+float64 distance_remaining

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fleet Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/roslib@1.4.1/build/roslib.min.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">multi_robot_fleet <span class="sub">warehouse dashboard</span></div>
+    <div class="kpis">
+      <div class="kpi"><span id="k-pending">0</span><label>pending</label></div>
+      <div class="kpi"><span id="k-active">0</span><label>active</label></div>
+      <div class="kpi"><span id="k-done">0</span><label>completed</label></div>
+      <div class="kpi"><span id="k-failed">0</span><label>failed</label></div>
+      <div class="kpi"><span id="k-conflicts">0</span><label>conflicts</label></div>
+    </div>
+    <div class="controls">
+      <label for="strategy">strategy</label>
+      <select id="strategy">
+        <option value="greedy">greedy</option>
+        <option value="hungarian">hungarian</option>
+        <option value="auction">auction</option>
+      </select>
+      <span id="conn" class="conn off">disconnected</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="map-panel">
+      <canvas id="map"></canvas>
+      <div class="legend">
+        <span><i class="sw pickup"></i>pickup</span>
+        <span><i class="sw drop"></i>drop</span>
+        <span><i class="sw dock"></i>charging dock</span>
+        <span><i class="sw zone"></i>reservation zone</span>
+        <span><i class="sw zone busy"></i>zone reserved</span>
+      </div>
+    </section>
+
+    <section class="side">
+      <h2>Robots</h2>
+      <div id="robots" class="robots"><p class="muted">waiting for /fleet/status ...</p></div>
+
+      <h2>Submit task</h2>
+      <form id="submit" class="submit">
+        <label>pickup <select id="f-pickup"></select></label>
+        <label>drop <select id="f-drop"></select></label>
+        <label>priority
+          <select id="f-priority">
+            <option>1</option><option>2</option><option selected>3</option>
+            <option>4</option><option>5</option>
+          </select>
+        </label>
+        <button type="submit">Submit</button>
+        <span id="f-msg" class="muted"></span>
+      </form>
+    </section>
+
+    <section class="tasks-panel">
+      <h2>Task queue</h2>
+      <table>
+        <thead><tr><th>id</th><th>route</th><th>prio</th><th>status</th><th>robot</th>
+          <th>age</th><th>retries</th><th></th></tr></thead>
+        <tbody id="tasks"></tbody>
+      </table>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

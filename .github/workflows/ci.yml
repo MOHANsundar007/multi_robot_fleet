@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-22.04
+    container: ros:humble-ros-base-jammy
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies (rosdep)
+        run: |
+          apt-get update
+          apt-get install -y python3-colcon-common-extensions python3-pytest
+          rosdep update --rosdistro humble
+          rosdep install --from-paths fleet_ws/src --ignore-src -y --rosdistro humble
+
+      - name: Build
+        working-directory: fleet_ws
+        run: |
+          source /opt/ros/humble/setup.bash
+          colcon build --event-handlers console_cohesion+
+
+      - name: Test (pytest + flake8 + pep257)
+        working-directory: fleet_ws
+        run: |
+          source /opt/ros/humble/setup.bash
+          source install/setup.bash
+          colcon test --packages-select fleet_manager fleet_dashboard --event-handlers console_direct+
+          colcon test-result --verbose
+
+      - name: Validate URDF and world
+        working-directory: fleet_ws
+        run: |
+          source /opt/ros/humble/setup.bash
+          source install/setup.bash
+          apt-get install -y liburdfdom-tools
+          xacro src/fleet_description/urdf/turtlebot3_waffle_fleet.urdf.xacro namespace:=robot1 > /tmp/r.urdf
+          check_urdf /tmp/r.urdf
+
+      - name: Offline strategy benchmark (smoke)
+        working-directory: fleet_ws
+        run: |
+          source /opt/ros/humble/setup.bash
+          source install/setup.bash
+          ros2 run fleet_manager offline_benchmark --duration 1200 --seeds 1 --out /tmp/bench
+          ros2 run fleet_manager compare_strategies --root /tmp/bench --out results
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-results
+          path: fleet_ws/results

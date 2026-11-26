@@ -1,0 +1,11 @@
+# Submit a delivery task. If pickup_station / drop_station are non-empty they are
+# resolved from the warehouse layout and the pose fields are ignored.
+string pickup_station
+string drop_station
+geometry_msgs/PoseStamped pickup_pose
+geometry_msgs/PoseStamped drop_pose
+uint8 priority
+---
+bool accepted
+string task_id
+string message

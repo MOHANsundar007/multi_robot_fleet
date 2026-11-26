@@ -1,0 +1,69 @@
+# Single source of truth for the warehouse.
+#   * scripts/generate_warehouse.py turns it into worlds/warehouse.world and the
+#     ground-truth occupancy map in fleet_navigation/maps/.
+#   * fleet_manager reads stations, docks and traffic zones from it at runtime.
+# Coordinates are in the shared "map" frame (metres, radians). The world origin is
+# the centre of the 20 x 15 m hall.
+warehouse:
+  name: fleet_warehouse
+  bounds: {xmin: -10.0, xmax: 10.0, ymin: -7.5, ymax: 7.5}
+  wall: {thickness: 0.2, height: 1.2}
+  map: {resolution: 0.05, margin: 0.5}
+
+  # Static boxes (x, y = centre; sx, sy, sz = size). kind is used for colouring.
+  obstacles:
+    # --- storage shelves: 2 blocks x 4 rows, separated by a 2 m cross aisle ---
+    - {name: shelf_A1, kind: shelf, x: -3.25, y: -4.0, sx: 4.5, sy: 1.0, sz: 1.6}
+    - {name: shelf_A2, kind: shelf, x: -3.25, y: -1.6, sx: 4.5, sy: 1.0, sz: 1.6}
+    - {name: shelf_A3, kind: shelf, x: -3.25, y: 1.6, sx: 4.5, sy: 1.0, sz: 1.6}
+    - {name: shelf_A4, kind: shelf, x: -3.25, y: 4.0, sx: 4.5, sy: 1.0, sz: 1.6}
+    - {name: shelf_B1, kind: shelf, x: 3.25, y: -4.0, sx: 4.5, sy: 1.0, sz: 1.6}
+    - {name: shelf_B2, kind: shelf, x: 3.25, y: -1.6, sx: 4.5, sy: 1.0, sz: 1.6}
+    - {name: shelf_B3, kind: shelf, x: 3.25, y: 1.6, sx: 4.5, sy: 1.0, sz: 1.6}
+    - {name: shelf_B4, kind: shelf, x: 3.25, y: 4.0, sx: 4.5, sy: 1.0, sz: 1.6}
+    # --- pickup racks along the west wall ---
+    - {name: rack_P1, kind: rack, x: -9.55, y: -5.0, sx: 0.7, sy: 1.0, sz: 0.9}
+    - {name: rack_P2, kind: rack, x: -9.55, y: -3.0, sx: 0.7, sy: 1.0, sz: 0.9}
+    - {name: rack_P3, kind: rack, x: -9.55, y: -1.0, sx: 0.7, sy: 1.0, sz: 0.9}
+    - {name: rack_P4, kind: rack, x: -9.55, y: 1.0, sx: 0.7, sy: 1.0, sz: 0.9}
+    - {name: rack_P5, kind: rack, x: -9.55, y: 3.0, sx: 0.7, sy: 1.0, sz: 0.9}
+    - {name: rack_P6, kind: rack, x: -9.55, y: 5.0, sx: 0.7, sy: 1.0, sz: 0.9}
+    # --- outbound conveyors along the east wall ---
+    - {name: conveyor_D1, kind: conveyor, x: 9.5, y: -4.5, sx: 0.8, sy: 1.4, sz: 0.6}
+    - {name: conveyor_D2, kind: conveyor, x: 9.5, y: -1.5, sx: 0.8, sy: 1.4, sz: 0.6}
+    - {name: conveyor_D3, kind: conveyor, x: 9.5, y: 1.5, sx: 0.8, sy: 1.4, sz: 0.6}
+    - {name: conveyor_D4, kind: conveyor, x: 9.5, y: 4.5, sx: 0.8, sy: 1.4, sz: 0.6}
+    # --- charger housings on the north wall ---
+    - {name: charger_C1, kind: charger, x: -3.0, y: 7.2, sx: 0.5, sy: 0.4, sz: 0.4}
+    - {name: charger_C2, kind: charger, x: 0.0, y: 7.2, sx: 0.5, sy: 0.4, sz: 0.4}
+    - {name: charger_C3, kind: charger, x: 3.0, y: 7.2, sx: 0.5, sy: 0.4, sz: 0.4}
+    # --- structural pillars ---
+    - {name: pillar_1, kind: pillar, x: -7.0, y: 0.0, sx: 0.4, sy: 0.4, sz: 2.0}
+    - {name: pillar_2, kind: pillar, x: 7.0, y: 0.0, sx: 0.4, sy: 0.4, sz: 2.0}
+
+  # Poses where a robot stops to load / unload / charge.
+  stations:
+    pickup:
+      - {name: P1, x: -8.2, y: -5.0, yaw: 3.1416}
+      - {name: P2, x: -8.2, y: -3.0, yaw: 3.1416}
+      - {name: P3, x: -8.2, y: -1.0, yaw: 3.1416}
+      - {name: P4, x: -8.2, y: 1.0, yaw: 3.1416}
+      - {name: P5, x: -8.2, y: 3.0, yaw: 3.1416}
+      - {name: P6, x: -8.2, y: 5.0, yaw: 3.1416}
+    drop:
+      - {name: D1, x: 8.1, y: -4.5, yaw: 0.0}
+      - {name: D2, x: 8.1, y: -1.5, yaw: 0.0}
+      - {name: D3, x: 8.1, y: 1.5, yaw: 0.0}
+      - {name: D4, x: 8.1, y: 4.5, yaw: 0.0}
+    charging:
+      - {name: C1, x: -3.0, y: 6.45, yaw: 1.5708}
+      - {name: C2, x: 0.0, y: 6.45, yaw: 1.5708}
+      - {name: C3, x: 3.0, y: 6.45, yaw: 1.5708}
+
+  # Traffic reservation zones (axis-aligned). Only `capacity` robots may be
+  # inside a zone at the same time; others yield before entering.
+  zones:
+    - {name: aisle_SW, xmin: -5.5, xmax: -1.0, ymin: -3.5, ymax: -2.1, capacity: 1}
+    - {name: aisle_SE, xmin: 1.0, xmax: 5.5, ymin: -3.5, ymax: -2.1, capacity: 1}
+    - {name: aisle_NW, xmin: -5.5, xmax: -1.0, ymin: 2.1, ymax: 3.5, capacity: 1}
+    - {name: aisle_NE, xmin: 1.0, xmax: 5.5, ymin: 2.1, ymax: 3.5, capacity: 1}

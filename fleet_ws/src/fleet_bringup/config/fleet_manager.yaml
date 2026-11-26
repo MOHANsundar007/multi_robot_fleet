@@ -1,0 +1,59 @@
+# Central fleet nodes. robot_names, strategy, cost_model, layout_file and
+# metrics_dir are overridden from launch arguments by fleet.launch.py.
+fleet_manager:
+  ros__parameters:
+    use_sim_time: true
+    strategy: hungarian            # greedy | hungarian | auction
+    cost_model: nav2               # nav2 (ComputePathToPose length) | euclidean
+    allocation_period_s: 2.0
+    supervision_period_s: 1.0
+    traffic_period_s: 0.5
+    publish_period_s: 1.0
+    # failure handling / re-allocation
+    robot_timeout_s: 10.0          # no status for this long -> robot failed
+    task_timeout_s: 300.0          # task running longer -> cancel and re-allocate
+    max_retries: 3
+    # battery policy (must match robot_agent.yaml drain)
+    low_battery_threshold: 20.0
+    critical_battery_threshold: 5.0
+    battery_drain_per_meter: 0.5
+    battery_reserve: 10.0
+    # allocation weights
+    priority_weight: 4.0           # metres of detour one priority level is worth
+    age_weight: 0.02               # metres per second waited
+    max_tasks_per_round: 8         # Hungarian considers the top-K tasks
+    battery_bid_weight: 0.05       # auction: metres per % missing battery
+    allow_busy_bidders: true       # auction: busy robots may win queued tasks
+    path_cost_timeout_s: 2.0
+    path_cost_cache_ttl_s: 15.0
+    # traffic control
+    traffic_enabled: true
+    traffic_lookahead_m: 1.2
+    traffic_max_hold_s: 45.0
+    traffic_hold_resend_s: 2.0
+    charging_priority: 6.0
+    # metrics
+    metrics_dir: ~/.ros/fleet_metrics
+    metrics_flush_period_s: 10.0
+    run_label: ""
+    finished_history: 30
+
+task_generator:
+  ros__parameters:
+    use_sim_time: true
+    period_s: 180.0
+    batch_size: 3
+    initial_delay_s: 15.0
+    max_pending: 8
+    max_tasks: 0
+    priority_weights: [0.5, 0.25, 0.15, 0.07, 0.03]
+    seed: 42
+
+peer_obstacle_publisher:
+  ros__parameters:
+    use_sim_time: true
+    rate_hz: 5.0
+    peer_radius_m: 0.22
+    point_step_m: 0.05
+    point_height_m: 0.1
+    max_pose_age_s: 1.0

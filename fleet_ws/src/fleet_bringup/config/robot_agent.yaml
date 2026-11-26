@@ -1,0 +1,15 @@
+# Applied to every /robotN/robot_agent (robot_id and battery_initial come from robots.yaml).
+/**/robot_agent:
+  ros__parameters:
+    use_sim_time: true
+    status_rate_hz: 2.0
+    load_time_s: 3.0
+    unload_time_s: 3.0
+    battery_drain_per_meter: 0.5
+    battery_idle_drain_per_s: 0.005
+    charge_rate_per_s: 2.0
+    charge_full_threshold: 95.0
+    nav_retries: 2
+    nav_server_timeout_s: 60.0
+    error_cooldown_s: 5.0
+    map_frame: map
