@@ -27,6 +27,8 @@ setup(
             'peer_obstacle_publisher = fleet_manager.peer_obstacle_publisher:main',
             'offline_benchmark = fleet_manager.offline_benchmark:main',
             'compare_strategies = fleet_manager.compare_strategies:main',
+            'record_demo = fleet_manager.demo_recorder:record_main',
+            'render_demo = fleet_manager.demo_recorder:render_main',
         ],
     },
 )

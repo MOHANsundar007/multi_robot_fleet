@@ -9,7 +9,10 @@ battery with auto-charging, failure re-allocation, CSV metrics and a live web da
 ros2 launch fleet_bringup fleet.launch.py num_robots:=3 strategy:=hungarian
 ```
 
-> **Demo GIF:** `docs/demo.gif` *(placeholder: record with Peek/OBS while the launch above runs)*
+![fleet demo](docs/demo.gif)
+
+*5 robots, Hungarian allocation, recorded from a Gazebo run (about 5 min of sim time, sped up).
+Lines are each robot's live Nav2 plan; a red aisle is reserved by the robot inside it.*
 
 ---
 
@@ -17,26 +20,27 @@ ros2 launch fleet_bringup fleet.launch.py num_robots:=3 strategy:=hungarian
 
 ```mermaid
 flowchart LR
-  subgraph Sim[Gazebo Classic 11]
-    W[warehouse.world<br/>20x15 m] --- R1[robot1] & R2[robot2] & RN[robotN]
+  subgraph SIM["Gazebo Classic 11"]
+    W["warehouse.world (20 x 15 m)"] --- R1["robot1"] & RN["robotN"]
   end
-  MS[map_server /map<br/>shared] --> N1 & N2
-  subgraph NS1[/robot1 namespace/]
-    N1[Nav2: AMCL, planner,<br/>MPPI controller, BT navigator] --> A1[robot_agent]
+  MS["map_server: /map (shared)"] --> N1 & N2
+  subgraph NS1["namespace /robot1"]
+    N1["Nav2: AMCL, planner, MPPI controller, BT navigator"] --> A1["robot_agent"]
   end
-  subgraph NS2[/robotN namespace/]
-    N2[Nav2 ...] --> A2[robot_agent]
+  subgraph NS2["namespace /robotN"]
+    N2["Nav2 ..."] --> A2["robot_agent"]
   end
-  R1 -- scan / odom / tf --> N1
-  RN -- scan / odom / tf --> N2
-  TG[task_generator] -- SubmitTask --> FM
-  FM[fleet_manager<br/>queue, allocation,<br/>traffic, battery, metrics]
-  FM -- ExecuteTask action --> A1 & A2
-  A1 & A2 -- RobotStatus 2 Hz --> FM
-  FM -- ComputePathToPose<br/>(cost matrix) --> N1 & N2
-  FM -- traffic_hold --> A1 & A2
-  PO[peer_obstacle_publisher] -- /robotN/fleet_peers --> N1 & N2
-  FM -- /fleet/status /fleet/tasks /fleet/markers --> RV[RViz] & RB[rosbridge] --> UI[Web dashboard]
+  R1 -->|"scan, odom, tf"| N1
+  RN -->|"scan, odom, tf"| N2
+  TG["task_generator"] -->|"SubmitTask"| FM
+  FM["fleet_manager: queue, allocation, traffic, battery, metrics"]
+  FM -->|"ExecuteTask action"| A1 & A2
+  A1 & A2 -->|"RobotStatus 2 Hz"| FM
+  FM -->|"ComputePathToPose (cost matrix)"| N1 & N2
+  FM -->|"traffic_hold"| A1 & A2
+  PO["peer_obstacle_publisher"] -->|"fleet_peers cloud"| N1 & N2
+  FM -->|"/fleet/status, /fleet/tasks, /fleet/markers"| RV["RViz"] & RB["rosbridge"]
+  RB --> UI["Web dashboard"]
 ```
 
 **TF tree:** one global `/tf` with prefixed frames:
@@ -202,6 +206,20 @@ task, the task is aborted and re-allocated.
 **Failure handling.** Missing status for 10 s, an `ERROR` state, a rejected goal, a Nav2 failure or a
 300 s task timeout each re-queue the task (up to 3 retries).
 
+### Recording the demo GIF
+
+```bash
+ros2 run fleet_manager record_demo --ros-args -p use_sim_time:=true -p duration_s:=300.0 \
+  -p "robot_names:=[robot1,robot2,robot3,robot4,robot5]" -p out:=demo.jsonl
+```
+
+```bash
+ros2 run fleet_manager render_demo demo.jsonl -o docs/demo.gif --every 3
+```
+
+The recorder snapshots robot poses, states, batteries, Nav2 plans and tasks at 2 Hz while the
+simulation runs (headless works). The renderer replays them on the warehouse map.
+
 ## Metrics and evaluation
 
 Every run writes `~/.ros/fleet_metrics/<strategy>_<N>r_<time>/`:
@@ -283,6 +301,7 @@ tests, validates the URDF and uploads an offline benchmark as an artifact.
 | `RobotModel: No transform from [base_link]` in RViz | Set *TF Prefix* to `robotN` on the RobotModel display (the generated config does this). |
 | Robots stall facing each other in an aisle | Expected handling: one robot gets `HOLD` (traffic control). If both are already inside a zone, the hold timeout (45 s) and Nav2 recoveries resolve it. Lower `traffic_max_hold_s` to make it faster. |
 | High CPU with 5 robots | MPPI ×5 is heavy. Use `controller:=dwb` or `headless:=true`. |
+| Docker: `Service /spawn_entity unavailable` | gzserver blocks while querying the online model database. The entrypoint sets `GAZEBO_MODEL_DATABASE_URI=""`. Keep that if you change the image. |
 | `colcon test` fails with `No module named '_pytest.scope'` | A pip-installed `anyio` in `~/.local` conflicts with the system pytest. Run `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 colcon test` or `pip uninstall anyio`. |
 | Dashboard shows "disconnected" | Install `ros-humble-rosbridge-suite`. The page expects rosbridge on port 9090 of the same host. |
 | RViz `GLSL link result` error on the map | A harmless warning on some NVIDIA drivers. The map still renders. |
